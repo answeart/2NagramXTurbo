@@ -2076,8 +2076,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         customAiGenerationToken++;
         if (requestId >= 0) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(requestId, true);
-            requestId = -1;
         }
+        requestId = -1;
         loading = false;
         final SimpleTextView actionBarTitleTextView = actionBar.getTitleTextView();
         if (actionBarTitleTextView != null) {

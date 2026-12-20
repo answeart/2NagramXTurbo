@@ -44,29 +44,12 @@ public final class CustomAIConfig {
         prefs().edit().putString(KEY_PROVIDER, value == null ? "openai-compatible" : value).apply();
     }
 
-    public static String getBaseUrl() {
-        return prefs().getString(KEY_BASE_URL, "https://api.openai.com/v1");
-    }
-
-    public static void setBaseUrl(String value) {
-        prefs().edit().putString(KEY_BASE_URL, value == null ? "" : value.trim()).apply();
-    }
-
-    public static String getModel() {
-        return prefs().getString(KEY_MODEL, "");
-    }
-
-    public static void setModel(String value) {
-        prefs().edit().putString(KEY_MODEL, value == null ? "" : value.trim()).apply();
-    }
-
-    public static String getSystemPrompt() {
-        return prefs().getString(KEY_SYSTEM_PROMPT, "You are a helpful assistant. Follow the user's instruction and return only the rewritten message.");
-    }
-
-    public static void setSystemPrompt(String value) {
-        prefs().edit().putString(KEY_SYSTEM_PROMPT, value == null ? "" : value).apply();
-    }
+    public static String getBaseUrl() { return tw.nekomimi.nekogram.NekoConfig.customAiBaseUrl.String(); }
+    public static void setBaseUrl(String value) { tw.nekomimi.nekogram.NekoConfig.customAiBaseUrl.setConfigString(value); }
+    public static String getModel() { return tw.nekomimi.nekogram.NekoConfig.customAiModel.String(); }
+    public static void setModel(String value) { tw.nekomimi.nekogram.NekoConfig.customAiModel.setConfigString(value); }
+    public static String getSystemPrompt() { return tw.nekomimi.nekogram.NekoConfig.customAiSystemPrompt.String(); }
+    public static void setSystemPrompt(String value) { tw.nekomimi.nekogram.NekoConfig.customAiSystemPrompt.setConfigString(value); }
 
     public static boolean hasApiKey() {
         return !prefs().getString(KEY_API_KEY, "").isEmpty() && !getApiKey().isEmpty();
@@ -112,9 +95,7 @@ public final class CustomAIConfig {
         }
     }
 
-    public static boolean isConfigured() {
-        return !getApiKey().isEmpty() && !getBaseUrl().trim().isEmpty() && !getModel().trim().isEmpty();
-    }
+    public static boolean isConfigured() { return isEnabled() && hasApiKey() && !getBaseUrl().trim().isEmpty() && !getModel().trim().isEmpty(); }
 
     private static SecretKey getSecretKey() throws Exception {
         KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
