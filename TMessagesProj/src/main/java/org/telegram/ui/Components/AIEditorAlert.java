@@ -1879,6 +1879,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         adapter.update(true);
     }
     private void requestCustomAI(int tab, String sourceText, TLRPC.TL_messages_composeMessageWithAI request) {
+        cancelRequest();
+        translatedTextLoading = false;
+        styledTextLoading = false;
+        fixedTextLoading = false;
         loading = true;
         errored = false;
         updateButton();

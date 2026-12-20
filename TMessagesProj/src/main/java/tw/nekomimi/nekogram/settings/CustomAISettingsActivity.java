@@ -74,7 +74,7 @@ public class CustomAISettingsActivity extends BaseNekoXSettingsActivity {
                 case 1 -> "https://openrouter.ai/api/v1";
                 case 2 -> "https://api.groq.com/openai/v1";
                 case 3 -> "https://api.deepseek.com/v1";
-                case 4 -> "https://ollama.com/api";
+                case 4 -> "https://ollama.com/v1";
                 default -> "https://api.openai.com/v1";
             };
             NekoConfig.customAiBaseUrl.setConfigString(url);
