@@ -1,0 +1,86 @@
+name: Custom AI test APK
+
+on:
+  push:
+    branches:
+      - feature/telegram-custom-ai
+    paths:
+      - '.github/workflows/custom-ai-test.yml'
+      - 'TMessagesProj/**'
+      - 'TMessagesProj_Modules/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-ai-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build debug APK (arm64-v8a)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NATIVE_TARGET: arm64-v8a
+      COMMIT_ID: ${{ github.sha }}
+      BUILD_TIMESTAMP: ${{ github.event.repository.updated_at && github.run_id || github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Validate required build secrets
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
+        run: |
+          set -e
+          for name in LOCAL_PROPERTIES KEYSTORE GOOGLE_SERVICES; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is missing. The test build reuses the repository's existing Android build configuration."
+              exit 1
+            fi
+          done
+
+      - name: Restore build configuration
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
+        run: |
+          printf '%s' "$LOCAL_PROPERTIES" | base64 -d > local.properties
+          printf '%s' "$KEYSTORE" | base64 -d > TMessagesProj/nagramxturbo.jks
+          printf '%s' "$GOOGLE_SERVICES" | base64 -d > TMessagesProj/google-services.json
+          echo "sdk.dir=$ANDROID_HOME" >> local.properties
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --build-cache TMessagesProj:assembleDebug
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Custom-AI-test-arm64-${{ github.sha }}
+          path: TMessagesProj/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
