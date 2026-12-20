@@ -171,6 +171,13 @@ public class NekoConfig {
     public static ConfigItem hideSendAsChannel = addConfig("hideSendAsChannel", configTypeBool, false);
     public static ConfigItem showSpoilersDirectly = addConfig("showSpoilersDirectly", configTypeBool, false);
 
+    // Telegram Custom AI is intentionally independent from AI Translator preferences.
+    public static ConfigItem customAiEnabled = addConfig("customAiEnabled", configTypeBool, false);
+    public static ConfigItem customAiProvider = addConfig("customAiProvider", configTypeInt, 0);
+    public static ConfigItem customAiBaseUrl = addConfig("customAiBaseUrl", configTypeString, "https://api.openai.com/v1");
+    public static ConfigItem customAiModel = addConfig("customAiModel", configTypeString, "");
+    public static ConfigItem customAiSystemPrompt = addConfig("customAiSystemPrompt", configTypeString, "You are a helpful assistant. Follow the user's instruction and return only the rewritten message.");
+
     public static ConfigItem disableAutoDownloadingWin32Executable = addConfig("Win32ExecutableFiles", configTypeBool, true);
     public static ConfigItem disableAutoDownloadingArchive = addConfig("ArchiveFiles", configTypeBool, true);
 
