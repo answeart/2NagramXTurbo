@@ -70,6 +70,9 @@ import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import tw.nekomimi.nekogram.NekoConfig;
+import tw.nekomimi.nekogram.llm.custom.CustomAIClient;
+import tw.nekomimi.nekogram.llm.custom.CustomAIConfig;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
@@ -1741,6 +1744,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     }
 
     private int requestId = -1;
+    private int customAiGenerationToken;
 
     private boolean loading;
     private TLRPC.TL_messages_composeMessageWithAI[] lastRequest = new TLRPC.TL_messages_composeMessageWithAI[3];
@@ -1770,6 +1774,19 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         )) {
             return;
         } else if (!req.emojify && !req.proofread && req.tone == null && req.translate_to_lang == null) {
+            return;
+        }
+
+        if (CustomAIConfig.isEnabled()) {
+            if (!CustomAIConfig.isConfigured()) {
+                errored = true;
+                BulletinFactory.of(bulletinContainer, resourcesProvider)
+                    .createSimpleBulletin(R.raw.error, getString(R.string.CustomAIConfigureFirst))
+                    .show();
+                updateButton();
+                return;
+            }
+            requestCustomAI(tab, fromText.text, req);
             return;
         }
 
@@ -1856,6 +1873,96 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
 
         adapter.update(true);
     }
+    private void requestCustomAI(int tab, String sourceText, TLRPC.TL_messages_composeMessageWithAI request) {
+        loading = true;
+        errored = false;
+        updateButton();
+        final int token = ++customAiGenerationToken;
+        requestId = -2;
+        if (tab == TAB_TRANSLATE) {
+            translatedTextLoading = true;
+            translatedText = getString(R.string.Loading);
+        } else if (tab == TAB_STYLE) {
+            styledTextLoading = true;
+            styledText = getString(R.string.Loading);
+        } else {
+            fixedTextLoading = true;
+            fixedText = getString(R.string.Loading);
+        }
+        adapter.update(true);
+
+        final String userPrompt;
+        if (tab == TAB_TRANSLATE) {
+            userPrompt = "Translate the following text into " + languageName(to_lang, accusative)
+                    + ". Preserve its meaning, tone and formatting. Return only the translated text.\n\n" + sourceText;
+        } else if (tab == TAB_FIX) {
+            userPrompt = "Proofread and correct spelling, grammar and punctuation in the following text. Preserve its meaning, tone and language. Return only the corrected text.\n\n" + sourceText;
+        } else {
+            TL_aicompose.AiComposeTone tone = styleTabs != null ? styleTabs.getSelectedTone() : null;
+            String styleInstruction;
+            if (tone instanceof PromptTone) {
+                styleInstruction = promptCell.getText().toString().trim();
+            } else if (tone instanceof TL_aicompose.TL_aiComposeTone) {
+                styleInstruction = "Rewrite the text using this style: " + ((TL_aicompose.TL_aiComposeTone) tone).title;
+            } else if (tone instanceof TL_aicompose.TL_aiComposeToneDefault) {
+                styleInstruction = "Rewrite the text using the selected built-in writing style.";
+            } else {
+                styleInstruction = "Improve clarity, flow and wording while preserving the original meaning.";
+            }
+            userPrompt = styleInstruction + "\n\nReturn only the rewritten text.\n\n" + sourceText;
+        }
+        final String completePrompt = emojify
+                ? userPrompt + "\n\nYou may add suitable emojis where they improve the message."
+                : userPrompt;
+        final String baseUrl = NekoConfig.customAiBaseUrl.String();
+        final String apiKey = CustomAIConfig.getApiKey();
+        final String model = NekoConfig.customAiModel.String();
+        final String systemPrompt = NekoConfig.customAiSystemPrompt.String();
+
+        Utilities.globalQueue.postRunnable(() -> {
+            String result = null;
+            String error = null;
+            try {
+                result = CustomAIClient.generate(baseUrl, apiKey, model, systemPrompt, completePrompt);
+            } catch (Exception e) {
+                error = e.getMessage() == null ? e.toString() : e.getMessage();
+                FileLog.e(e);
+            }
+            final String responseText = result;
+            final String errorText = error;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (token != customAiGenerationToken || requestId != -2) return;
+                requestId = -1;
+                loading = false;
+                if (tab == TAB_TRANSLATE) translatedTextLoading = false;
+                else if (tab == TAB_STYLE) styledTextLoading = false;
+                else fixedTextLoading = false;
+
+                SimpleTextView titleView = actionBar.getTitleTextView();
+                if (titleView != null) titleView.setRightDrawable(null);
+                if (errorText != null || TextUtils.isEmpty(responseText)) {
+                    errored = true;
+                    BulletinFactory.of(bulletinContainer, resourcesProvider)
+                        .createSimpleBulletin(R.raw.error, errorText == null ? "The AI provider returned an empty response." : errorText)
+                        .show();
+                } else {
+                    errored = false;
+                    showLimit = false;
+                    lastRequest[tab] = request;
+                    if (tab == TAB_TRANSLATE) {
+                        translatedText = responseText;
+                    } else if (tab == TAB_STYLE) {
+                        styledText = responseText;
+                    } else {
+                        fixedText = fixedTextToCopy = responseText;
+                    }
+                }
+                updateButton();
+                adapter.update(true);
+            });
+        });
+    }
+
     private void requestRich() {
         final int tab = tabs.getSelectedTab();
 
@@ -1966,6 +2073,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     }
 
     private void cancelRequest() {
+        customAiGenerationToken++;
         if (requestId >= 0) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(requestId, true);
             requestId = -1;
