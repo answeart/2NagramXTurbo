@@ -3,6 +3,9 @@ package tw.nekomimi.nekogram.llm.custom;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.MediaType;
@@ -75,6 +78,32 @@ public final class CustomAIClient {
             }
             if (result.trim().isEmpty()) throw new IllegalStateException("The provider returned empty content");
             return result.trim();
+        }
+    }
+
+    public static List<String> fetchModels(String baseUrl, String apiKey) throws Exception {
+        String base = trimSlash(baseUrl);
+        if (base.isEmpty()) throw new IllegalArgumentException("Base URL is empty");
+        Request.Builder builder = new Request.Builder().url(base + "/models").get();
+        if (apiKey != null && !apiKey.trim().isEmpty()) builder.header("Authorization", "Bearer " + apiKey.trim());
+        try (Response response = CLIENT.newCall(builder.build()).execute()) {
+            String body = response.body() == null ? "" : response.body().string();
+            if (!response.isSuccessful()) throw new IllegalStateException("HTTP " + response.code() + ": " + truncate(body));
+            JSONObject json = new JSONObject(body);
+            JSONArray data = json.optJSONArray("data");
+            if (data == null) data = json.optJSONArray("models");
+            List<String> models = new ArrayList<>();
+            if (data != null) {
+                for (int i = 0; i < data.length(); i++) {
+                    JSONObject item = data.optJSONObject(i);
+                    if (item == null) continue;
+                    String id = item.optString("id", item.optString("name", "")).trim();
+                    if (!id.isEmpty() && !models.contains(id)) models.add(id);
+                }
+            }
+            if (models.isEmpty()) throw new IllegalStateException("No models were returned by this provider");
+            java.util.Collections.sort(models, String.CASE_INSENSITIVE_ORDER);
+            return models;
         }
     }
 

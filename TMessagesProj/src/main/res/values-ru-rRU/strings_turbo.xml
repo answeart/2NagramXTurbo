@@ -275,4 +275,14 @@
     <string name="CustomAITestSuccessText">Провайдер успешно ответил на запрос.</string>
     <string name="CustomAITestFailed">Ошибка соединения</string>
     <string name="customAiProvider">Провайдер</string>
+    <string name="customAiEnabled">Включить свой ИИ</string>
+    <string name="customAiMode">Действия редактора ИИ</string>
+    <string name="CustomAIModeAll">Все действия</string>
+    <string name="CustomAIModeTranslate">Только перевод</string>
+    <string name="CustomAIModeRewrite">Изменение текста и исправление</string>
+    <string name="CustomAIUserPrompt">Дополнительные инструкции</string>
+    <string name="CustomAILoadModels">Загрузить модели</string>
+    <string name="CustomAILoadModelsHint">Получить список моделей провайдера</string>
+    <string name="CustomAILoadingModels">Загрузка моделей…</string>
+    <string name="CustomAILoadModelsFailed">Не удалось загрузить модели</string>
     </resources>

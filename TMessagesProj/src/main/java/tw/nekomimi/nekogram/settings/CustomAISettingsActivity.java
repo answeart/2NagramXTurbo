@@ -36,6 +36,7 @@ import tw.nekomimi.nekogram.llm.custom.CustomAIConfig;
 public class CustomAISettingsActivity extends BaseNekoXSettingsActivity {
     private static final int ROW_API_KEY = 970;
     private static final int ROW_TEST = 969;
+    private static final int ROW_LOAD_MODELS = 968;
     private final CellGroup cellGroup = new CellGroup(this);
     private ListAdapter listAdapter;
 
@@ -45,6 +46,11 @@ public class CustomAISettingsActivity extends BaseNekoXSettingsActivity {
             new int[]{0, 1, 2, 3, 4}, null));
     private final AbstractConfigCell baseUrl = cellGroup.appendCell(new ConfigCellTextInput(getString(R.string.CustomAIBaseUrl), NekoConfig.customAiBaseUrl, "https://api.openai.com/v1", null));
     private final AbstractConfigCell model = cellGroup.appendCell(new ConfigCellTextInput(getString(R.string.CustomAIModel), NekoConfig.customAiModel, "model-id", null));
+    private final AbstractConfigCell loadModels = cellGroup.appendCell(new ConfigCellCustom("CustomAILoadModels", ROW_LOAD_MODELS, true));
+    private final AbstractConfigCell mode = cellGroup.appendCell(new ConfigCellSelectBox(null, NekoConfig.customAiMode,
+            new String[]{getString(R.string.CustomAIModeAll), getString(R.string.CustomAIModeTranslate), getString(R.string.CustomAIModeRewrite)},
+            new int[]{0, 1, 2}, null));
+    private final AbstractConfigCell userPrompt = cellGroup.appendCell(new ConfigCellTextInput(getString(R.string.CustomAIUserPrompt), NekoConfig.customAiUserPrompt, "", null));
     private final AbstractConfigCell systemPrompt = cellGroup.appendCell(new ConfigCellTextInput(getString(R.string.CustomAISystemPrompt), NekoConfig.customAiSystemPrompt, "System instructions", null));
     private final AbstractConfigCell apiKey = cellGroup.appendCell(new ConfigCellCustom("CustomAIKey", ROW_API_KEY, true));
     private final AbstractConfigCell test = cellGroup.appendCell(new ConfigCellCustom("CustomAITest", ROW_TEST, true));
@@ -81,12 +87,13 @@ public class CustomAISettingsActivity extends BaseNekoXSettingsActivity {
     protected void onCustomCellClick(View view, int position, float x, float y) {
         if (position == cellGroup.rows.indexOf(apiKey)) showApiKeyDialog();
         else if (position == cellGroup.rows.indexOf(test)) testConnection();
+        else if (position == cellGroup.rows.indexOf(loadModels)) loadModels();
     }
 
     private class ListAdapter extends BaseListAdapter {
         ListAdapter(Context context) { super(context); }
         @Override protected View onCreateCustomViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return viewType == ROW_API_KEY || viewType == ROW_TEST ? new TextSettingsCell(mContext) : null;
+            return viewType == ROW_API_KEY || viewType == ROW_TEST || viewType == ROW_LOAD_MODELS ? new TextSettingsCell(mContext) : null;
         }
         @Override protected void onBindCustomViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             if (!(holder.itemView instanceof TextSettingsCell cell)) return;
@@ -97,6 +104,9 @@ public class CustomAISettingsActivity extends BaseNekoXSettingsActivity {
             } else if (position == cellGroup.rows.indexOf(test)) {
                 cell.setTextAndValue(getString(R.string.CustomAITest), getString(R.string.CustomAITestHint),
                         cellGroup.needSetDivider(test));
+            } else if (position == cellGroup.rows.indexOf(loadModels)) {
+                cell.setTextAndValue(getString(R.string.CustomAILoadModels), getString(R.string.CustomAILoadModelsHint),
+                        cellGroup.needSetDivider(loadModels));
             }
         }
     }
@@ -126,6 +136,46 @@ public class CustomAISettingsActivity extends BaseNekoXSettingsActivity {
             if (listAdapter != null) listAdapter.notifyItemChanged(cellGroup.rows.indexOf(apiKey));
         });
         showDialog(builder.create());
+    }
+
+    private void loadModels() {
+        if (NekoConfig.customAiBaseUrl.String().trim().isEmpty()) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.CustomAIConfigureFirst)).show();
+            return;
+        }
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.CustomAILoadingModels)).show();
+        Utilities.globalQueue.postRunnable(() -> {
+            java.util.List<String> models = null;
+            String error = null;
+            try {
+                models = CustomAIClient.fetchModels(NekoConfig.customAiBaseUrl.String(), CustomAIConfig.getApiKey());
+            } catch (Exception e) {
+                error = e.getMessage();
+                FileLog.e(e);
+            }
+            final java.util.List<String> result = models;
+            final String errorText = error;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (getParentActivity() == null) return;
+                if (result == null || result.isEmpty()) {
+                    new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                            .setTitle(getString(R.string.CustomAITestFailed))
+                            .setMessage(errorText == null ? getString(R.string.CustomAILoadModelsFailed) : errorText)
+                            .setPositiveButton(getString(R.string.OK), null)
+                            .show();
+                    return;
+                }
+                String[] items = result.toArray(new String[0]);
+                new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                        .setTitle(getString(R.string.CustomAIModel))
+                        .setItems(items, (dialog, which) -> {
+                            NekoConfig.customAiModel.setConfigString(items[which]);
+                            if (listAdapter != null) listAdapter.notifyItemChanged(cellGroup.rows.indexOf(model));
+                        })
+                        .setNegativeButton(getString(R.string.Cancel), null)
+                        .show();
+            });
+        });
     }
 
     private void testConnection() {

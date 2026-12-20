@@ -1778,7 +1778,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
-        if (CustomAIConfig.isEnabled()) {
+        boolean customAiForTab = NekoConfig.customAiMode.Int() == 0
+                || (NekoConfig.customAiMode.Int() == 1 && tab == TAB_TRANSLATE)
+                || (NekoConfig.customAiMode.Int() == 2 && tab != TAB_TRANSLATE);
+        if (CustomAIConfig.isEnabled() && customAiForTab) {
             if (!CustomAIConfig.isConfigured()) {
                 errored = true;
                 BulletinFactory.of(bulletinContainer, resourcesProvider)
@@ -1913,9 +1916,9 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             }
             userPrompt = styleInstruction + "\n\nReturn only the rewritten text.\n\n" + sourceText;
         }
-        final String completePrompt = emojify
-                ? userPrompt + "\n\nYou may add suitable emojis where they improve the message."
-                : userPrompt;
+        String extraInstructions = NekoConfig.customAiUserPrompt.String().trim();
+        final String completePrompt = (extraInstructions.isEmpty() ? "" : extraInstructions + "\n\n")
+                + (emojify ? userPrompt + "\n\nYou may add suitable emojis where they improve the message." : userPrompt);
         final String baseUrl = NekoConfig.customAiBaseUrl.String();
         final String apiKey = CustomAIConfig.getApiKey();
         final String model = NekoConfig.customAiModel.String();

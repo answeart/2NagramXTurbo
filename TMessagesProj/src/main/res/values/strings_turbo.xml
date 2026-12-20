@@ -274,4 +274,14 @@
     <string name="CustomAITestSuccessText">The provider returned a response.</string>
     <string name="CustomAITestFailed">Connection failed</string>
     <string name="customAiProvider">Provider</string>
+    <string name="customAiEnabled">Enable Custom AI</string>
+    <string name="customAiMode">AI Editor actions</string>
+    <string name="CustomAIModeAll">All actions</string>
+    <string name="CustomAIModeTranslate">Translation only</string>
+    <string name="CustomAIModeRewrite">Rewrite and proofreading</string>
+    <string name="CustomAIUserPrompt">Additional instructions</string>
+    <string name="CustomAILoadModels">Load models</string>
+    <string name="CustomAILoadModelsHint">Fetch available models from this provider</string>
+    <string name="CustomAILoadingModels">Loading models…</string>
+    <string name="CustomAILoadModelsFailed">Could not load models</string>
     </resources>
