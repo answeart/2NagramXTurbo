@@ -173,6 +173,8 @@ public class NekoConfig {
 
     // Telegram Custom AI is intentionally independent from AI Translator preferences.
     public static ConfigItem customAiEnabled = addConfig("customAiEnabled", configTypeBool, false);
+    public static ConfigItem customAiMode = addConfig("customAiMode", configTypeInt, 0);
+    public static ConfigItem customAiUserPrompt = addConfig("customAiUserPrompt", configTypeString, "");
     public static ConfigItem customAiProvider = addConfig("customAiProvider", configTypeInt, 0);
     public static ConfigItem customAiBaseUrl = addConfig("customAiBaseUrl", configTypeString, "https://api.openai.com/v1");
     public static ConfigItem customAiModel = addConfig("customAiModel", configTypeString, "");
