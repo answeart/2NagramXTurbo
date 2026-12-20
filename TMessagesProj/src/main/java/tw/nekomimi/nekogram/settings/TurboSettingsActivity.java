@@ -106,6 +106,10 @@ public class TurboSettingsActivity extends BaseNekoXSettingsActivity implements 
     private NotificationPreviewCell notificationPreviewCell;
     private NotificationMarksCell notificationMarksCell;
 
+    private final AbstractConfigCell headerCustomAI = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.CustomAISettings)));
+    private final AbstractConfigCell customAIRow = cellGroup.appendCell(new ConfigCellCustom("CustomAISettings", ConfigCellCustom.CUSTOM_ITEM_CustomAI, true));
+    private final AbstractConfigCell dividerCustomAI = cellGroup.appendCell(new ConfigCellDivider());
+
     private final AbstractConfigCell headerAnimations = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.AnimationsSettings)));
     private final AbstractConfigCell disableComplexAnimationsRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getDisableComplexAnimations()));
     private final AbstractConfigCell blurAndGlassRow = cellGroup.appendCell(new ConfigCellCustom("BlurAndGlass", ConfigCellCustom.CUSTOM_ITEM_BlurAndGlass, true));
@@ -481,6 +485,10 @@ public class TurboSettingsActivity extends BaseNekoXSettingsActivity implements 
     }
 
     protected void onCustomCellClick(View view, int position, float x, float y) {
+        if (position == cellGroup.rows.indexOf(customAIRow)) {
+            presentFragment(new CustomAISettingsActivity());
+            return;
+        }
         if (position == cellGroup.rows.indexOf(fontRegularRow)) {
             presentFragment(new FontPickerActivity(TypefaceHelper.FONT_CATEGORY_REGULAR));
         } else if (position == cellGroup.rows.indexOf(fontBoldRow)) {
@@ -804,6 +812,8 @@ public class TurboSettingsActivity extends BaseNekoXSettingsActivity implements 
                 };
             } else if (viewType == ConfigCellCustom.CUSTOM_ITEM_BlurAndGlass) {
                 view = new BlurAndGlassCell(mContext, cellGroup, blurAndGlassRow);
+            } else if (viewType == ConfigCellCustom.CUSTOM_ITEM_CustomAI) {
+                view = new TextSettingsCell(mContext);
             } else if (viewType == ConfigCellCustom.CUSTOM_ITEM_AvatarCorners) {
                 view = new AvatarCornerPreviewCell(mContext, getResourceProvider());
             } else if (viewType == ConfigCellCustom.CUSTOM_ITEM_SaveDeletedCategories) {
@@ -843,6 +853,8 @@ public class TurboSettingsActivity extends BaseNekoXSettingsActivity implements 
                     String fontName = TypefaceHelper.getCustomFontName(category);
                     textCell.setTextAndValue(title, fontName.isEmpty() ? getString(R.string.FontDefault) : fontName, true);
                 }
+            } else if (holder.itemView instanceof TextSettingsCell textCell && position == cellGroup.rows.indexOf(customAIRow)) {
+                textCell.setTextAndValue(getString(R.string.CustomAISettings), getString(R.string.CustomAISettingsHint), cellGroup.needSetDivider(customAIRow));
             } else if (holder.itemView instanceof TextCell textCell) {
                 if (position == cellGroup.rows.indexOf(fontResetRow)) {
                     textCell.setText(getString(R.string.FontReset), true);

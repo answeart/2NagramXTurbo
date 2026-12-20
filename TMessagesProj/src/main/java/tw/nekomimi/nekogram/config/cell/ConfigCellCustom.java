@@ -20,6 +20,7 @@ public class ConfigCellCustom extends AbstractConfigCell implements WithKey {
     public static final int CUSTOM_ITEM_InputBarTextSizeSlider = 982;
     public static final int CUSTOM_ITEM_BlurAndGlass = 981;
     public static final int CUSTOM_ITEM_AvatarCorners = 980;
+    public static final int CUSTOM_ITEM_CustomAI = 979;
 
     public final int type;
     public boolean enabled;

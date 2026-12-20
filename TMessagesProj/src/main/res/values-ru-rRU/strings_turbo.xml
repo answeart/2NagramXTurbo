@@ -257,4 +257,22 @@
     <string name="SendPhotosModeAlways">Всегда</string>
     <string name="SendPhotosModeJustOnce">Только этот раз</string>
     <string name="PhotoSendModeDocumentHint">Документом</string>
-</resources>
+    <string name="CustomAISettings">Свой ИИ</string>
+    <string name="CustomAISettingsHint">Использовать своего ИИ-провайдера в редакторе Telegram AI</string>
+    <string name="CustomAIBaseUrl">Базовый URL API</string>
+    <string name="CustomAIModel">Модель</string>
+    <string name="CustomAISystemPrompt">Системный промпт</string>
+    <string name="CustomAIApiKey">Ключ API</string>
+    <string name="CustomAIKeySaved">Сохранён в защищённом виде</string>
+    <string name="CustomAIKeyNotSet">Не задан</string>
+    <string name="CustomAIKeyHint">Вставьте API-ключ</string>
+    <string name="CustomAIRemoveKey">Удалить ключ</string>
+    <string name="CustomAITest">Проверить соединение</string>
+    <string name="CustomAITestHint">Отправить короткий тестовый запрос</string>
+    <string name="CustomAIConfigureFirst">Сначала укажите API-ключ, базовый URL и модель.</string>
+    <string name="CustomAITesting">Проверка ИИ-провайдера…</string>
+    <string name="CustomAITestSuccess">Соединение установлено</string>
+    <string name="CustomAITestSuccessText">Провайдер успешно ответил на запрос.</string>
+    <string name="CustomAITestFailed">Ошибка соединения</string>
+    <string name="customAiProvider">Провайдер</string>
+    </resources>

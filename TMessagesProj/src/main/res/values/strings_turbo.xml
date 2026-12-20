@@ -256,4 +256,22 @@
     <string name="SendPhotosModeAlways">Always</string>
     <string name="SendPhotosModeJustOnce">Just this once</string>
     <string name="PhotoSendModeDocumentHint">As document</string>
-</resources>
+    <string name="CustomAISettings">Custom AI</string>
+    <string name="CustomAISettingsHint">Use your own AI provider in Telegram AI Editor</string>
+    <string name="CustomAIBaseUrl">API base URL</string>
+    <string name="CustomAIModel">Model</string>
+    <string name="CustomAISystemPrompt">System prompt</string>
+    <string name="CustomAIApiKey">API key</string>
+    <string name="CustomAIKeySaved">Saved securely</string>
+    <string name="CustomAIKeyNotSet">Not set</string>
+    <string name="CustomAIKeyHint">Paste API key</string>
+    <string name="CustomAIRemoveKey">Remove key</string>
+    <string name="CustomAITest">Test connection</string>
+    <string name="CustomAITestHint">Send a short test request</string>
+    <string name="CustomAIConfigureFirst">Set the API key, base URL and model first.</string>
+    <string name="CustomAITesting">Testing your AI provider…</string>
+    <string name="CustomAITestSuccess">Connection successful</string>
+    <string name="CustomAITestSuccessText">The provider returned a response.</string>
+    <string name="CustomAITestFailed">Connection failed</string>
+    <string name="customAiProvider">Provider</string>
+    </resources>
