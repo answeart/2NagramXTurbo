@@ -1748,6 +1748,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
 
     private boolean loading;
     private TLRPC.TL_messages_composeMessageWithAI[] lastRequest = new TLRPC.TL_messages_composeMessageWithAI[3];
+    private final boolean[] lastRequestWasCustomAI = new boolean[3];
     private TLRPC.TL_messages_composeRichMessageWithAI[] lastRequestRich = new TLRPC.TL_messages_composeRichMessageWithAI[3];
     private void request() {
         updateAlways(); // [AI-ALWAYS] the subtitle follows the current mode / style / language
@@ -1766,7 +1767,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         req.text = fromText;
 
         final TLRPC.TL_messages_composeMessageWithAI lastRequest = this.lastRequest[tab];
-        if (lastRequest != null && (
+        if (lastRequest != null && lastRequestWasCustomAI[tab] == CustomAIConfig.isEnabled() && (
             lastRequest.proofread == req.proofread &&
             lastRequest.emojify == req.emojify &&
             TL_aicompose.InputAiComposeTone.equals(lastRequest.tone, req.tone) &&
@@ -1851,6 +1852,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             showLimit = false;
             updateButton();
             this.lastRequest[tab] = req;
+            this.lastRequestWasCustomAI[tab] = false;
             if (tab == TAB_TRANSLATE) {
                 translatedTextLoading = false;
                 translatedText = MessageObject.formatTextWithEntities(res.result_text);
@@ -1949,6 +1951,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
                     errored = false;
                     showLimit = false;
                     lastRequest[tab] = request;
+                    lastRequestWasCustomAI[tab] = true;
                     if (tab == TAB_TRANSLATE) {
                         translatedText = responseText;
                     } else if (tab == TAB_STYLE) {
