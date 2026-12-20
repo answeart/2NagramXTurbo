@@ -51,6 +51,8 @@ public final class CustomAIConfig {
     public static String getSystemPrompt() { return tw.nekomimi.nekogram.NekoConfig.customAiSystemPrompt.String(); }
     public static void setSystemPrompt(String value) { tw.nekomimi.nekogram.NekoConfig.customAiSystemPrompt.setConfigString(value); }
 
+    public static boolean isEnabled() { return tw.nekomimi.nekogram.NekoConfig.customAiEnabled.Bool(); }
+
     public static boolean hasApiKey() {
         return !prefs().getString(KEY_API_KEY, "").isEmpty() && !getApiKey().isEmpty();
     }
